@@ -3,6 +3,7 @@ import bcrypt from 'bcryptjs'
 import jwt from 'jsonwebtoken'
 import { verifyEmail } from "../emailVerify/verifyEmail.js";
 import { Session } from "../models/sessionModel.js";
+import { sendOTPMail } from "../emailVerify/sendOTPMail.js";
 
 
 
@@ -144,7 +145,7 @@ export const login = async (req, res) => {
                 message: "Invalid credentials"
             })
         }
-        if(existingUser.isVerified === false){
+        if (existingUser.isVerified === false) {
             return res.status(400).json({
                 success: false,
                 message: "Please verify your email before logging in"
@@ -152,7 +153,7 @@ export const login = async (req, res) => {
         }
         // Generate a JWT token for the user
         const accessToken = jwt.sign({ id: existingUser._id }, process.env.SECRET_KEY, { expiresIn: "1d" })
-        const refreshToken = jwt.sign({id: existingUser._id}, process.env.SECRET_KEY, {expiresIn: "30d"})
+        const refreshToken = jwt.sign({ id: existingUser._id }, process.env.SECRET_KEY, { expiresIn: "30d" })
 
         existingUser.isLoggedIn = true
         await existingUser.save()
@@ -178,18 +179,98 @@ export const login = async (req, res) => {
 }
 
 export const logout = async (req, res) => {
-    try{
-const userId = req.user._id
-await Session.deleteMany({ UserId: userId })
-await User.findByIdAndUpdate(userId, { isLoggedIn: false })
-return res.status(200).json({
+    try {
+        const userId = req.user._id
+        await Session.deleteMany({ UserId: userId })
+        await User.findByIdAndUpdate(userId, { isLoggedIn: false })
+        return res.status(200).json({
             success: true,
             message: "Logged out successfully"
         })
     }
-    catch(error){
-res.status(500).json({
+    catch (error) {
+        res.status(500).json({
             success: false,
+            message: error.message
+        })
+    }
+}
+
+export const forgotPassword = async (req, res) => {
+    try {
+        const { email } = req.body;
+        const user = await User.findOne({ email })
+        if (!user) {
+            return res.status(400).json({
+                success: false,
+                message: "User not found"
+            })
+        }
+        const otp = Math.floor(100000 + Math.random()*900000).toString()
+        const otpExpiry = new Date(Date.now()+10*60*1000) // 10 mins
+        user.opt = otp
+        user.otpExpiry = otpExpiry
+
+        await user.save()
+        await sendOTPMail(otp, email)
+
+        return res.status(200).json({
+            success:true,
+            message:'Otp sent to email successfully'
+        })
+    } catch (error) {
+        return res.status(500).json({
+            success: false,
+            message: error.message
+        })
+    }
+}
+
+export const verifyOTP = async (req, res) => {
+    try {
+        const {otp} = req.body
+        const email = req.params.email
+        if(!otp){
+            return res.status(400).json({
+                success:false,
+                message:"Otp is required"
+            })
+        }
+        const user = await User.findOne({email})
+        if(!user){
+            return res.status(400).json({
+                success:false,
+                message:"User not found"
+            })
+        }
+        if(!user.otp || !user.otpExpiry){
+            return res.status(400).json({
+                success:false,
+                message:"Otp is not generated or already verified"
+            })
+        }
+        if(user.otpExpiry < new Date()){
+            return res.status(400).json({
+                success:false,
+                message:"Otp has been expired, Please request a new one"
+            })
+        }
+        if(otp !== user.otp){
+            return res.status(400).json({
+                success:false,
+                message:"Otp is invalid"
+            })
+        }
+        user.otp = null
+        user.otpExpiry = null
+        await user.save()
+        return res.status(200).json({
+            success:true,
+            message:"Otp verified successfully"
+        })
+    } catch (error) {
+        res.status(500).json({
+            success:false,
             message: error.message
         })
     }
