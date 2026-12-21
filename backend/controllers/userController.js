@@ -208,7 +208,7 @@ export const forgotPassword = async (req, res) => {
         }
         const otp = Math.floor(100000 + Math.random()*900000).toString()
         const otpExpiry = new Date(Date.now()+10*60*1000) // 10 mins
-        user.opt = otp
+        user.otp = otp
         user.otpExpiry = otpExpiry
 
         await user.save()
@@ -272,6 +272,73 @@ export const verifyOTP = async (req, res) => {
         res.status(500).json({
             success:false,
             message: error.message
+        })
+    }
+}
+ 
+export const changePassword = async (req, res) => {
+    try {
+        const { newPassword, confirmPassword } = req.body;
+        const { email } = req.params;
+
+        // Check user
+        const user = await User.findOne({ email });
+
+        if (!user) {
+            return res.status(404).json({
+                success: false,
+                message: "User not found"
+            });
+        }
+
+        // Check empty fields
+        if (!newPassword || !confirmPassword) {
+            return res.status(400).json({
+                success: false,
+                message: "Please provide both passwords"
+            });
+        }
+
+        // Compare passwords
+        if (newPassword !== confirmPassword) {
+            return res.status(400).json({
+                success: false,
+                message: "Passwords do not match"
+            });
+        }
+
+        // Hash password
+        const hashedPassword = await bcrypt.hash(newPassword, 10);
+
+        // Update password
+        user.password = hashedPassword;
+
+        await user.save();
+
+        return res.status(200).json({
+            success: true,
+            message: "Password changed successfully"
+        });
+
+    } catch (error) {
+        return res.status(500).json({
+            success: false,
+            message: error.message
+        });
+    }
+};
+
+export const allUser = async(_, res) =>{
+    try {
+        const users = await User.find()
+        return res.status(200).json({
+            success:true,
+            users
+        })
+    } catch (error) {
+      return res.status(500).json({
+            success:false,
+            message:error.message
         })
     }
 }
