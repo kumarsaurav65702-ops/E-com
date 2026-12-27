@@ -11,13 +11,14 @@ import {
 } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { EyeOff , Eye} from 'lucide-react'
+import { EyeOff, Eye } from 'lucide-react'
 
 
 
 
 const Signup = () => {
-  const [showPassword, setshowPassword] = useState(false)
+  const [showPassword, setshowPassword] = useState(false) 
+  const [loading, setLoading] = useState(false)
   return (
     <div className='flex justify-center items-center min-h-screen bg-zinc-800'>
       <Card className="w-full max-w-sm">
@@ -75,7 +76,7 @@ const Signup = () => {
                     required
                   />
                   {
-                    showPassword ? <EyeOff onClick={()=> setshowPassword(false)} className='w-5 h-5 text-gray-700 absolute right-5 bottom-2'/> : <Eye onClick={()=>setshowPassword (true)} className='w-5 h-5 text-gray-700 absolute right-5 bottom-2'/>
+                    showPassword ? <EyeOff onClick={() => setshowPassword(false)} className='w-5 h-5 text-gray-700 absolute right-5 bottom-2' /> : <Eye onClick={() => setshowPassword(true)} className='w-5 h-5 text-gray-700 absolute right-5 bottom-2' />
                   }
 
                 </div>
@@ -85,10 +86,7 @@ const Signup = () => {
         </CardContent>
         <CardFooter className="flex-col gap-2">
           <Button type="submit" className="w-full">
-            Login
-          </Button>
-          <Button variant="outline" className="w-full">
-            Login with Google
+            SignUp
           </Button>
         </CardFooter>
       </Card>
