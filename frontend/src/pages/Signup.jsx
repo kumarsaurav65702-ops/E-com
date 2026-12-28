@@ -1,5 +1,6 @@
 import React, { useState } from 'react'
 import { Button } from "@/components/ui/button"
+import { Link } from "react-router-dom";
 import {
   Card,
   CardAction,
@@ -17,8 +18,29 @@ import { EyeOff, Eye } from 'lucide-react'
 
 
 const Signup = () => {
-  const [showPassword, setshowPassword] = useState(false) 
+  const [showPassword, setshowPassword] = useState(false)
   const [loading, setLoading] = useState(false)
+  const [formData, setformData] = useState({
+    firstName: "",
+    lastName: "",
+    email: "",
+    password: "",
+  })
+
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+    setformData((prev) => ({
+      ...prev,
+      [name]: value
+    }))
+  }
+
+  const submitHandler = async(e)=>{
+    e.preventDefault()
+    console.log(formData);
+    
+  }
+
   return (
     <div className='flex justify-center items-center min-h-screen bg-zinc-800'>
       <Card className="w-full max-w-sm">
@@ -29,7 +51,6 @@ const Signup = () => {
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <form>
             <div className="flex flex-col gap-3">
               <div className="grid grid-cols-2 gap-2">
                 <div className="grid gap-2">
@@ -40,6 +61,8 @@ const Signup = () => {
                     type="text"
                     placeholder="John"
                     required
+                    value={formData.firstName}
+                    onChange={handleChange}
                   />
                 </div>
                 <div className="grid gap-2">
@@ -50,6 +73,8 @@ const Signup = () => {
                     type="text"
                     placeholder="Doe"
                     required
+                    value={formData.lastName}
+                    onChange={handleChange}
                   />
                 </div>
               </div>
@@ -59,8 +84,11 @@ const Signup = () => {
                 <Input
                   id="email"
                   type="email"
+                  name='email'
                   placeholder="m@example.com"
                   required
+                  value={formData.email}
+                  onChange={handleChange}
                 />
               </div>
               <div className="grid gap-2">
@@ -74,6 +102,8 @@ const Signup = () => {
                     placeholder="Create a password"
                     type={showPassword ? "text" : "password"}
                     required
+                    value={formData.password}
+                    onChange={handleChange}
                   />
                   {
                     showPassword ? <EyeOff onClick={() => setshowPassword(false)} className='w-5 h-5 text-gray-700 absolute right-5 bottom-2' /> : <Eye onClick={() => setshowPassword(true)} className='w-5 h-5 text-gray-700 absolute right-5 bottom-2' />
@@ -82,12 +112,12 @@ const Signup = () => {
                 </div>
               </div>
             </div>
-          </form>
         </CardContent>
         <CardFooter className="flex-col gap-2">
-          <Button type="submit" className="w-full">
+          <Button onClick={submitHandler} type="submit" className="w-full cursor-pointer ">
             SignUp
           </Button>
+          <p className='text-gray-700 text-sm'>Already have an account? <Link to={'/login'} className='hover:underline cursor-pointer text-pink-800'>Login</Link></p>
         </CardFooter>
       </Card>
     </div>
