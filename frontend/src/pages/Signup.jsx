@@ -1,6 +1,6 @@
 import React, { useState } from 'react'
 import { Button } from "@/components/ui/button"
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import {
   Card,
   CardAction,
@@ -13,6 +13,8 @@ import {
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { EyeOff, Eye } from 'lucide-react'
+import axios from 'axios';
+import { toast } from 'sonner';
 
 
 
@@ -27,6 +29,8 @@ const Signup = () => {
     password: "",
   })
 
+const navigate = useNavigate()
+
   const handleChange = (e) => {
     const { name, value } = e.target;
     setformData((prev) => ({
@@ -38,6 +42,21 @@ const Signup = () => {
   const submitHandler = async(e)=>{
     e.preventDefault()
     console.log(formData);
+    try{
+      const res = await axios.post(`http://localhost:3000/api/v1/user/register`, formData,{
+        headers:{
+          "Content-Type":"application/json"
+        }
+      })
+      if(res.data.success){
+navigate('/verify')
+toast.success(res.data.message)
+      }
+    }
+    catch(error){
+      console.log(error)
+      toast.error(error.response.data.message)
+    }
     
   }
 
