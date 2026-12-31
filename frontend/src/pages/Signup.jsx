@@ -12,7 +12,7 @@ import {
 } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { EyeOff, Eye } from 'lucide-react'
+import { EyeOff, Eye, Loader2 } from 'lucide-react'
 import axios from 'axios';
 import { toast } from 'sonner';
 
@@ -43,6 +43,7 @@ const navigate = useNavigate()
     e.preventDefault()
     console.log(formData);
     try{
+      setLoading(true)
       const res = await axios.post(`http://localhost:3000/api/v1/user/register`, formData,{
         headers:{
           "Content-Type":"application/json"
@@ -56,6 +57,9 @@ toast.success(res.data.message)
     catch(error){
       console.log(error)
       toast.error(error.response.data.message)
+    }
+    finally{
+      setLoading(false)
     }
     
   }
@@ -134,7 +138,7 @@ toast.success(res.data.message)
         </CardContent>
         <CardFooter className="flex-col gap-2">
           <Button onClick={submitHandler} type="submit" className="w-full cursor-pointer ">
-            SignUp
+           {loading?<><Loader2 className='h-4 w-4 animate-spin mr-2'/>Please wait</>:"Signup"}
           </Button>
           <p className='text-gray-700 text-sm'>Already have an account? <Link to={'/login'} className='hover:underline cursor-pointer text-pink-800'>Login</Link></p>
         </CardFooter>

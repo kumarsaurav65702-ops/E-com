@@ -5,6 +5,7 @@ import Navbar from './components/Navbar'
 import Signup from './pages/Signup'
 import Login from './pages/Login'
 import Home from './pages/Home'
+import Verify from './pages/Verify'
 
 const router = createBrowserRouter([
   {
@@ -19,6 +20,10 @@ const router = createBrowserRouter([
     path:"/login",
     element:<><Login/></>
   },
+  {
+    path:"/verify",
+    element:<><Verify/></>
+  }
   ])
 
 const App = () => {
