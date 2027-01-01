@@ -1,9 +1,32 @@
+import axios from 'axios'
 import React, { useState } from 'react'
-import { useParams } from 'react-router-dom'
+import { useNavigate, useParams } from 'react-router-dom'
+
+const navigate = useNavigate()
 
 const VerifyEmail = () => {
     const {token} = useParams()
     const [status, setStatus] = useState("Verifying...")
+
+    const verifyEmail = async() => {
+        try {
+            const res = await axios.post('http://localhost:3000/api/v1/user/verify',{},{
+                headers:{
+                    Authorization:`Bearer ${token}`
+                }
+            })
+            if(res.data.success){
+                setStatus('✅ Email Verified Successfully')
+                setTimeout(() => {
+                    navigate('/login')
+                }, 2000);
+            }
+        } catch (error) {
+            console.log(error);
+            setStatus("❌ Verification failed. Please try again")
+        }
+    }
+
   return (
     <div className='relative w-full h-full bg-zinc-700 overflow-hidden'>
         <div className='min-h-screen flex items-center justify-center'>
